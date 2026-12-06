@@ -21,9 +21,19 @@ public class HomeVisitService {
     @Autowired
     private CareNoteRepository careNoteRepository;
 
-     public String createHomeVisit(HomeVisit homeVisit) {
-        homeVisitRepository.save(homeVisit);
-        return "Home visit saved successfully";
+    public String createHomeVisit(HomeVisit homeVisit) {
+    if (homeVisit.getVisitDate() == null || homeVisit.getCareRecipient() == null || homeVisit.getCaregiver() == null) {
+        return "Visit date, care recipient and caregiver are required";
+    }
+    if (homeVisit.getVisitDate().isBefore(LocalDate.now())) {
+        return "Home visit date cannot be in the past";
+    }
+    if (homeVisitRepository.existsByCaregiverIdAndVisitDate(homeVisit.getCaregiver().getId(), homeVisit.getVisitDate())) {
+        return "Caregiver already has a home visit on that date";
+    }
+    homeVisit.setStatus(VisitStatus.REQUESTED);
+    homeVisitRepository.save(homeVisit);
+    return "Home visit saved successfully";
     }
 
     public List<HomeVisit> getAllHomeVisits() {

@@ -32,8 +32,13 @@ public class HomeVisitController {
      @PostMapping("/save")
 
     public ResponseEntity<String> createHomeVisit(@RequestBody HomeVisit homeVisit) {
-        String show = homeVisitService.createHomeVisit(homeVisit);
-        return ResponseEntity.status(HttpStatus.CREATED).body(show);
+    String show = homeVisitService.createHomeVisit(homeVisit);
+    if (show.equals("Home visit date cannot be in the past") || show.startsWith("Visit date, care recipient")) {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(show);
+    } else if (show.equals("Caregiver already has a home visit on that date")) {
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(show);
+   }
+   return ResponseEntity.status(HttpStatus.CREATED).body(show);
     }
 
     @GetMapping("/all")

@@ -11,6 +11,9 @@ import com.homecare.connect.domain.Caregiver;
 import com.homecare.connect.domain.Zone;
 import com.homecare.connect.repository.CaregiverRepository;
 import com.homecare.connect.repository.ZoneRepository;
+import java.util.ArrayList;
+import com.homecare.connect.domain.CareSkill;
+import com.homecare.connect.repository.CareSkillRepository;
 
 @Service 
 public class CaregiverService {
@@ -19,6 +22,9 @@ public class CaregiverService {
     
     @Autowired 
     private ZoneRepository zoneRepository;
+
+    @Autowired 
+    private CareSkillRepository careSkillRepository;
     public String createCaregiver(Caregiver caregiver) {
         caregiverRepository.save(caregiver);
         return "Caregiver saved successfully";
@@ -79,4 +85,27 @@ public class CaregiverService {
     caregiverRepository.save(caregiver);
     return "Zone changed successfully";
     }
+    public String addCareSkillToCaregiver(UUID caregiverId, UUID careSkillId) {
+    Optional<Caregiver> caregiverOptional = caregiverRepository.findById(caregiverId);
+    if (caregiverOptional.isEmpty()) {
+        return "The caregiver with that id does not exist";
+    }
+    Optional<CareSkill> skillOptional = careSkillRepository.findById(careSkillId);
+    if (skillOptional.isEmpty()) {
+        return "The care skill with that id does not exist";
+    }
+    Caregiver caregiver = caregiverOptional.get();
+    CareSkill skill = skillOptional.get();
+    if (caregiver.getCareSkills() == null) {
+        caregiver.setCareSkills(new ArrayList<>());
+    }
+    for (CareSkill existing : caregiver.getCareSkills()) {
+        if (existing.getId().equals(skill.getId())) {
+            return "The caregiver already has that care skill";
+        }
+    }
+    caregiver.getCareSkills().add(skill);
+    caregiverRepository.save(caregiver);
+    return "Care skill added successfully";
+   }
 }

@@ -91,4 +91,15 @@ public class CaregiverController {
         return ResponseEntity.status(HttpStatus.OK).body(display);
     }
     }
+    @PutMapping("/{caregiverId}/care-skills/{careSkillId}")
+    public ResponseEntity<String> addCareSkill(@PathVariable UUID caregiverId, @PathVariable UUID careSkillId) {
+    String display = caregiverService.addCareSkillToCaregiver(caregiverId, careSkillId);
+    if (display.equals("The caregiver with that id does not exist") || display.equals("The care skill with that id does not exist")) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(display);
+    } else if (display.equals("The caregiver already has that care skill")) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(display);
+    } else {
+        return ResponseEntity.status(HttpStatus.OK).body(display);
+    }
+    }
 }

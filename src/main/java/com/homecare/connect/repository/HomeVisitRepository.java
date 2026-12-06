@@ -20,5 +20,6 @@ public interface HomeVisitRepository extends JpaRepository<HomeVisit,UUID> {
     @Query("SELECT hv.status, COUNT(hv) FROM HomeVisit hv GROUP BY hv.status")
     List<Object[]> countVisitsByStatus();
     long countByVisitDate(LocalDate visitDate);
+    boolean existsByCaregiverIdAndVisitDate(UUID caregiverId, LocalDate visitDate);
     long countByStatus(VisitStatus status);
 }
